@@ -1,5 +1,7 @@
 let target;
 let vehicles = [];
+// le serpent : la tête suit la souris, chaque anneau suit le précédent
+let snake;
 
 
 // Appelée avant de démarrer l'animation
@@ -15,7 +17,11 @@ function setup() {
   target = createVector(random(width), random(height));
 
   // on cree des vehicules, autant que de points
-  creerVehicules(1);
+  // (remplacé par le serpent)
+  //creerVehicules(1);
+
+  // le serpent : 20 anneaux espacés de 20 pixels
+  snake = new Snake(width / 2, height / 2, 20, 20);
 }
 
 function creerVehicules(n) {
@@ -42,6 +48,12 @@ function draw() {
   noStroke();
   ellipse(target.x, target.y, 32);
   pop();
+
+  // le serpent : arrival de la tête sur la souris,
+  // puis de chaque anneau sur l'anneau précédent
+  snake.applyBehaviors(target);
+  snake.update();
+  snake.show();
 
   // si on a affaire au premier véhicule
   // alors il suit la souris (target)

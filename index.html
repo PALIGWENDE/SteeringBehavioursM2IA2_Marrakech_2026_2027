@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<!-- @galerie : page d'accueil qui affiche les sketches (ce n'est pas un sketch p5) -->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Steering Behaviors — Galerie</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+
+    <style>
+      :root {
+        --accent: #3ee0ff;
+        --fond: #03060d;
+        --fond-menu: #070d1b;
+        --texte: #dce6f5;
+        --texte-doux: #8a9ab5;
+        --bordure: rgba(62, 224, 255, 0.18);
+        --largeur-menu: 270px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html, body {
+        margin: 0;
+        height: 100%;
+        background: var(--fond);
+        color: var(--texte);
+        font-family: 'Inter', system-ui, sans-serif;
+        overflow: hidden;
+      }
+
+      .page {
+        display: flex;
+        height: 100%;
+      }
+
+      /* menu de gauche */
+      .menu {
+        width: var(--largeur-menu);
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--fond-menu);
+        border-right: 1px solid var(--bordure);
+        transition: margin-left 0.25s ease;
+      }
+
+      .menu-replie .menu {
+        margin-left: calc(-1 * var(--largeur-menu));
+      }
+
+      .entete {
+        padding: 18px 18px 12px;
+        border-bottom: 1px solid var(--bordure);
+      }
+
+      .entete h1 {
+        margin: 0;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 15px;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+      }
+
+      .entete p {
+        margin: 6px 0 0;
+        font-size: 12px;
+        color: var(--texte-doux);
+      }
+
+      /* deux onglets : le livrable du projet personnel / les travaux du cours */
+      .onglets {
+        display: flex;
+        gap: 6px;
+        padding: 10px 10px 0;
+      }
+
+      .onglet {
+        flex: 1;
+        padding: 8px 6px;
+        border: 1px solid var(--bordure);
+        border-bottom: none;
+        border-radius: 8px 8px 0 0;
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--texte-doux);
+        font: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .onglet:hover {
+        color: var(--texte);
+      }
+
+      .onglet.actif {
+        background: rgba(62, 224, 255, 0.14);
+        border-color: rgba(62, 224, 255, 0.45);
+        color: var(--accent);
+      }
+
+      .onglet:focus-visible {
+        outline: 2px solid var(--accent);
+      }
+
+      .liste .cache {
+        display: none;
+      }
+
+      .liste {
+        flex: 1;
+        overflow-y: auto;
+        padding: 8px 10px 16px;
+      }
+
+      .liste h2 {
+        margin: 14px 8px 6px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--texte-doux);
+      }
+
+      .lien {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 8px 10px;
+        margin-bottom: 2px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: none;
+        color: var(--texte);
+        font: inherit;
+        font-size: 13px;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .lien:hover {
+        background: rgba(62, 224, 255, 0.07);
+      }
+
+      .lien:focus-visible {
+        outline: 2px solid var(--accent);
+      }
+
+      .lien.actif {
+        background: rgba(62, 224, 255, 0.14);
+        border-color: rgba(62, 224, 255, 0.45);
+      }
+
+      .lien .icone {
+        width: 22px;
+        text-align: center;
+        font-size: 16px;
+      }
+
+      .lien .nom {
+        flex: 1;
+      }
+
+      .lien .dossier {
+        display: block;
+        font-size: 11px;
+        color: var(--texte-doux);
+      }
+
+      .pied {
+        padding: 10px 18px 14px;
+        border-top: 1px solid var(--bordure);
+        font-size: 11px;
+        color: var(--texte-doux);
+        line-height: 1.5;
+      }
+
+      /* zone d'affichage */
+      .vue {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .barre {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 44px;
+        padding: 0 10px;
+        background: var(--fond-menu);
+        border-bottom: 1px solid var(--bordure);
+      }
+
+      .barre button,
+      .barre a {
+        padding: 5px 10px;
+        border: 1px solid rgba(62, 224, 255, 0.4);
+        border-radius: 6px;
+        background: rgba(62, 224, 255, 0.08);
+        color: var(--texte);
+        font: inherit;
+        font-size: 12px;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .barre button:hover,
+      .barre a:hover {
+        background: rgba(62, 224, 255, 0.2);
+      }
+
+      .barre .titre {
+        flex: 1;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 13px;
+        letter-spacing: 0.05em;
+        color: var(--accent);
+      }
+
+      iframe {
+        flex: 1;
+        width: 100%;
+        border: none;
+        background: black;
+      }
+
+      /* téléphone : le menu passe au-dessus du sketch */
+      @media (max-width: 700px) {
+        .menu {
+          position: fixed;
+          z-index: 5;
+          height: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <nav class="menu" aria-label="Projets">
+        <div class="entete">
+          <h1>STEERING BEHAVIORS</h1>
+          <p>Projet personnel (livrable) et travaux du cours — Craig Reynolds, p5.js</p>
+        </div>
+        <div class="onglets" role="tablist" aria-label="Rubriques">
+          <button class="onglet" role="tab" data-onglet="livrable">🎮 Projet personnel</button>
+          <button class="onglet" role="tab" data-onglet="cours">📚 Travaux du cours</button>
+        </div>
+        <div class="liste" id="liste" role="tabpanel"></div>
+        <div class="pied">
+          Cliquer dans le sketch pour lui donner le clavier (touches D, N, R…).<br>
+          Alt + ↑ / ↓ : projet précédent / suivant.
+        </div>
+      </nav>
+
+      <main class="vue">
+        <div class="barre">
+          <button id="boutonMenu" title="Afficher / masquer le menu">☰ Menu</button>
+          <button id="boutonPrecedent" title="Projet précédent (Alt + ↑)">◀</button>
+          <button id="boutonSuivant" title="Projet suivant (Alt + ↓)">▶</button>
+          <span class="titre" id="titre"></span>
+          <button id="boutonRecharger" title="Recharger le sketch">↻ Recharger</button>
+          <a id="lienSeul" target="_blank" rel="noopener" title="Ouvrir le sketch seul dans un nouvel onglet">⤢ Ouvrir seul</a>
+        </div>
+        <iframe id="cadre" title="Sketch" allow="autoplay; fullscreen"></iframe>
+      </main>
+    </div>
+
+    <script>
+      // Liste des sketches : dossier, nom affiché, icône, groupe.
+      // Pour ajouter un nouveau sketch, il suffit d'ajouter une ligne ici.
+      // onglet 'livrable' = projet personnel à rendre ; onglet 'cours' = tout le travail précédent
+      const projets = [
+        { dossier: '16-Labyrinthe', nom: 'Le Casse : voleurs et policiers 3D', icone: '🚓', groupe: 'Jeux du livrable', onglet: 'livrable' },
+        { dossier: '17-Football', nom: 'Foot 5 contre 5 : règles contre neurones (3D)', icone: '⚽', groupe: 'Jeux du livrable', onglet: 'livrable' },
+        { dossier: '18-ChasseAerienne', nom: 'Chasse aérienne : pursue / evade en 3D', icone: '🛩️', groupe: 'Jeux du livrable', onglet: 'livrable' },
+        { dossier: '2-PursueEvade', nom: 'Avions, missiles et serpent', icone: '✈️', groupe: 'Mes projets', onglet: 'cours' },
+        { dossier: '7-Specification', nom: 'Vaisseaux et cibles', icone: '🚀', groupe: 'Mes projets', onglet: 'cours' },
+        { dossier: '8-CourseVoitures', nom: 'Circuit et course de voitures', icone: '🏎️', groupe: 'Mes projets', onglet: 'cours' },
+        { dossier: '9-SourisChats', nom: 'Souris et chats', icone: '🐭', groupe: 'Mes projets', onglet: 'cours' },
+        { dossier: '10-Boids', nom: 'Boids : poissons et requin', icone: '🦈', groupe: 'Mes projets', onglet: 'cours' },
+        { dossier: '11-VoituresNeurones', nom: 'Entraînement : voitures et neurones', icone: '🧠', groupe: 'Mes projets', onglet: 'cours' },
+        { dossier: '12-ChampionnatVoitures', nom: 'Championnat des cerveaux', icone: '🏆', groupe: 'Mes projets', onglet: 'cours' },
+        { dossier: '13-TradingNeurones', nom: 'Trading simulé (neurones)', icone: '📈', groupe: 'Mes projets', onglet: 'cours' },
+        { dossier: '14-TradingReel', nom: 'Trading réel : laboratoire', icone: '📊', groupe: 'Mes projets', onglet: 'cours' },
+        { dossier: '15-Scalping', nom: 'Scalping (minutes réelles)', icone: '⚡', groupe: 'Mes projets', onglet: 'cours' },
+        { dossier: '1-Seek', nom: 'Seek', icone: '🎯', groupe: 'Bases du cours', onglet: 'cours' },
+        { dossier: '2-PursueEvade_correction', nom: 'Pursue / Evade (correction)', icone: '🏃', groupe: 'Bases du cours', onglet: 'cours' },
+        { dossier: '3-Arrival', nom: 'Arrival (serpent)', icone: '🐍', groupe: 'Bases du cours', onglet: 'cours' },
+        { dossier: '3-Arrival_correction', nom: 'Arrival (correction)', icone: '🛬', groupe: 'Bases du cours', onglet: 'cours' },
+        { dossier: '4-Wander', nom: 'Wander', icone: '🌀', groupe: 'Bases du cours', onglet: 'cours' },
+        { dossier: '5-ObstacleAvoidance', nom: "Évitement d'obstacles", icone: '🪨', groupe: 'Bases du cours', onglet: 'cours' },
+        { dossier: '6-PathFollowing', nom: 'Suivi de chemin', icone: '〰️', groupe: 'Bases du cours', onglet: 'cours' },
+      ];
+
+      const liste = document.getElementById('liste');
+      const cadre = document.getElementById('cadre');
+      const titre = document.getElementById('titre');
+      const lienSeul = document.getElementById('lienSeul');
+      const boutons = [];
+      const titresGroupes = [];
+      let indexCourant = 0;
+      let ongletCourant = 'livrable';
+
+      // construction du menu, groupe par groupe
+      let groupeCourant = null;
+      projets.forEach((projet, i) => {
+        if (projet.groupe !== groupeCourant) {
+          groupeCourant = projet.groupe;
+          const h2 = document.createElement('h2');
+          h2.textContent = groupeCourant;
+          h2.dataset.onglet = projet.onglet;
+          liste.appendChild(h2);
+          titresGroupes.push(h2);
+        }
+        const bouton = document.createElement('button');
+        bouton.className = 'lien';
+        bouton.innerHTML = `<span class="icone">${projet.icone}</span>` +
+          `<span class="nom">${projet.nom}<span class="dossier">${projet.dossier}</span></span>`;
+        bouton.addEventListener('click', () => afficher(i));
+        liste.appendChild(bouton);
+        boutons.push(bouton);
+      });
+
+      // n'affiche que les projets de l'onglet choisi
+      function choisirOnglet(onglet) {
+        ongletCourant = onglet;
+        document.querySelectorAll('.onglet').forEach((b) => {
+          b.classList.toggle('actif', b.dataset.onglet === onglet);
+          b.setAttribute('aria-selected', b.dataset.onglet === onglet ? 'true' : 'false');
+        });
+        boutons.forEach((b, k) => b.classList.toggle('cache', projets[k].onglet !== onglet));
+        titresGroupes.forEach((h2) => h2.classList.toggle('cache', h2.dataset.onglet !== onglet));
+      }
+
+      document.querySelectorAll('.onglet').forEach((b) => {
+        b.addEventListener('click', () => {
+          choisirOnglet(b.dataset.onglet);
+          // on ouvre le premier projet de l'onglet
+          afficher(projets.findIndex((p) => p.onglet === b.dataset.onglet));
+        });
+      });
+
+      // projet précédent / suivant DANS l'onglet courant
+      function voisin(sens) {
+        const indices = projets.map((p, k) => k).filter((k) => projets[k].onglet === ongletCourant);
+        const position = indices.indexOf(indexCourant);
+        return indices[(position + sens + indices.length) % indices.length];
+      }
+
+      // affiche le sketch n° i dans le cadre et retient le choix dans l'adresse (#dossier)
+      function afficher(i) {
+        indexCourant = (i + projets.length) % projets.length;
+        const projet = projets[indexCourant];
+        if (projet.onglet !== ongletCourant) {
+          choisirOnglet(projet.onglet);
+        }
+        const adresse = `${encodeURIComponent(projet.dossier)}/index.html`;
+        cadre.src = adresse;
+        lienSeul.href = adresse;
+        titre.textContent = `${projet.icone}  ${projet.nom}`;
+        document.title = `${projet.nom} — Steering Behaviors`;
+        boutons.forEach((b, k) => b.classList.toggle('actif', k === indexCourant));
+        history.replaceState(null, '', `#${projet.dossier}`);
+        // sur téléphone, on referme le menu après le choix
+        if (window.innerWidth <= 700) {
+          document.body.classList.add('menu-replie');
+        }
+      }
+
+      // Alt + ↑ / ↓ : projet précédent / suivant
+      function raccourcis(e) {
+        if (e.altKey && e.key === 'ArrowUp') {
+          e.preventDefault();
+          afficher(voisin(-1));
+        } else if (e.altKey && e.key === 'ArrowDown') {
+          e.preventDefault();
+          afficher(voisin(1));
+        }
+      }
+
+      // le sketch reçoit le clavier dès qu'il est chargé ; les raccourcis marchent
+      // aussi quand c'est lui qui a le clavier (même serveur, donc accès autorisé)
+      cadre.addEventListener('load', () => {
+        cadre.focus();
+        try {
+          cadre.contentWindow.addEventListener('keydown', raccourcis);
+        } catch (erreur) {
+          // sketch ouvert depuis un autre serveur : raccourcis seulement hors du sketch
+        }
+      });
+
+      document.getElementById('boutonMenu').addEventListener('click', () => {
+        document.body.classList.toggle('menu-replie');
+        // le sketch doit recalculer sa taille (windowResized)
+        setTimeout(() => cadre.contentWindow && cadre.contentWindow.dispatchEvent(new Event('resize')), 300);
+      });
+      document.getElementById('boutonPrecedent').addEventListener('click', () => afficher(voisin(-1)));
+      document.getElementById('boutonSuivant').addEventListener('click', () => afficher(voisin(1)));
+      document.getElementById('boutonRecharger').addEventListener('click', () => afficher(indexCourant));
+
+      document.addEventListener('keydown', raccourcis);
+
+      // au démarrage : le projet indiqué dans l'adresse (#10-Boids), sinon le premier
+      const demande = decodeURIComponent(location.hash.slice(1));
+      const trouve = projets.findIndex((p) => p.dossier === demande);
+      choisirOnglet(trouve >= 0 ? projets[trouve].onglet : 'livrable');
+      afficher(trouve >= 0 ? trouve : 0);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,71 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  background: black;
+  font-family: system-ui, sans-serif;
+}
+
+canvas {
+  display: block;
+}
+
+/* Panneau de réglages : en haut de l'écran, semi-transparent, repliable */
+.panneau {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: rgba(20, 20, 30, 0.6);
+  backdrop-filter: blur(6px);
+  color: white;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.panneau summary {
+  cursor: pointer;
+  padding: 8px 16px;
+  font-weight: bold;
+  user-select: none;
+}
+
+.panneau-contenu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  padding: 0 16px 10px;
+}
+
+.groupe h3 {
+  margin: 4px 0 6px;
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+.ligne {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+
+.libelle {
+  width: 130px;
+}
+
+.valeur {
+  width: 40px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ligne select {
+  width: 160px;
+  padding: 1px 2px;
+  font-size: 12px;
+}
+
+.ligne input[type="range"] {
+  width: 110px;
+}
